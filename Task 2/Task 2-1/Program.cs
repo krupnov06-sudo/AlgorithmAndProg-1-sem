@@ -3,6 +3,15 @@
 namespace Task_2_1
 {
     /// <summary>
+    /// Вариант выполняемого вычисления.
+    /// </summary>
+    internal enum CalculationType
+    {
+        PositiveNumbers = 1,
+        CubesAndModules = 2
+    }
+
+    /// <summary>
     /// Главный класс программы.
     /// </summary>
     internal static class Program
@@ -13,56 +22,160 @@ namespace Task_2_1
         /// <param name="args">Список формальных параметров.</param>
         static void Main(string[] args)
         {
-            double a = GetNumber("Введите первое число a = ");
-            double b = GetNumber("Введите второе число b = ");
+            CalculationType calculationType =
+                GetCalculationType();
 
-            double arithmeticMean;
-            double geometricMean;
-            string resultMessage;
+            bool positiveOnly =
+                calculationType == CalculationType.PositiveNumbers;
 
-            if (a > 0 && b > 0)
+            double a = GetNumber(
+                "Введите первое число a: ",
+                positiveOnly);
+
+            double b = GetNumber(
+                "Введите второе число b: ",
+                positiveOnly);
+
+            if (calculationType == CalculationType.PositiveNumbers)
             {
-                arithmeticMean = GetArithmeticMean(a, b);
-                geometricMean = GetGeometricMean(a, b);
-                resultMessage = "Числа положительны. Считаем для самих чисел.";
+                CalculateForPositiveNumbers(a, b);
             }
             else
             {
-                double cubeA = a * a * a;
-                double cubeB = b * b * b;
-
-                double absA = Math.Abs(a);
-                double absB = Math.Abs(b);
-
-                arithmeticMean = GetArithmeticMean(cubeA, cubeB);
-                geometricMean = GetGeometricMean(absA, absB);
-                resultMessage = "Числа не положительны. Считаем для кубов и модулей.";
+                CalculateForCubesAndModules(a, b);
             }
-
-            Console.WriteLine($"{resultMessage}");
-            Console.WriteLine($"Среднее арифметическое: {arithmeticMean}");
-            Console.WriteLine($"Среднее геометрическое: {geometricMean}");
         }
 
         /// <summary>
-        /// Получает число.
+        /// Получает от пользователя вариант вычисления.
         /// </summary>
-        /// <param name="message">Сообщение пользователю.</param>
-        /// <returns>Число, введенное с клавиатуры.</returns>
-        static double GetNumber(string message = "")
+        /// <returns>Выбранный вариант вычисления.</returns>
+        static CalculationType GetCalculationType()
         {
-            Console.Write(message);
-            string input = Console.ReadLine();
+            while (true)
+            {
+                Console.WriteLine("Выберите вариант вычисления:");
+                Console.WriteLine("1 — для положительных чисел");
+                Console.WriteLine("2 — для кубов и модулей");
 
-            return double.Parse(input);
+                string input = Console.ReadLine() ?? string.Empty;
+
+                int choice;
+
+                if (int.TryParse(input, out choice) &&
+                    Enum.IsDefined(typeof(CalculationType), choice))
+                {
+                    return (CalculationType)choice;
+                }
+
+                Console.WriteLine("Ошибка. Введите 1 или 2.");
+            }
+        }
+
+        /// <summary>
+        /// Получает число с клавиатуры и проверяет ввод.
+        /// </summary>
+        /// <param name="message">Сообщение для пользователя.</param>
+        /// <param name="positiveOnly">
+        /// Признак необходимости положительного числа.
+        /// </param>
+        /// <returns>Число, введённое пользователем.</returns>
+        static double GetNumber(
+            string message,
+            bool positiveOnly = false)
+        {
+            while (true)
+            {
+                Console.Write(message);
+
+                string input = Console.ReadLine() ?? string.Empty;
+
+                double number;
+
+                if (double.TryParse(input, out number) &&
+                    (!positiveOnly || number > 0))
+                {
+                    return number;
+                }
+
+                if (positiveOnly)
+                {
+                    Console.WriteLine(
+                        "Ошибка. Введите положительное число.");
+                }
+                else
+                {
+                    Console.WriteLine("Ошибка. Введите число.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Выполняет вычисления для положительных чисел.
+        /// </summary>
+        /// <param name="a">Первое число.</param>
+        /// <param name="b">Второе число.</param>
+        static void CalculateForPositiveNumbers(
+            double a,
+            double b)
+        {
+            double arithmeticMean = GetArithmeticMean(a, b);
+            double geometricMean = GetGeometricMean(a, b);
+
+            PrintResult(
+                "Числа положительны. Считаем для самих чисел.",
+                arithmeticMean,
+                geometricMean);
+        }
+
+        /// <summary>
+        /// Выполняет вычисления для кубов и модулей.
+        /// </summary>
+        /// <param name="a">Первое число.</param>
+        /// <param name="b">Второе число.</param>
+        static void CalculateForCubesAndModules(
+            double a,
+            double b)
+        {
+            double cubeA = a * a * a;
+            double cubeB = b * b * b;
+
+            double absA = Math.Abs(a);
+            double absB = Math.Abs(b);
+
+            double arithmeticMean =
+                GetArithmeticMean(cubeA, cubeB);
+
+            double geometricMean =
+                GetGeometricMean(absA, absB);
+
+            PrintResult(
+                "Числа не положительны. Считаем для кубов и модулей.",
+                arithmeticMean,
+                geometricMean);
+        }
+
+        /// <summary>
+        /// Выводит результаты вычислений.
+        /// </summary>
+        /// <param name="resultMessage">Сообщение о выбранном варианте.</param>
+        /// <param name="arithmeticMean">Среднее арифметическое.</param>
+        /// <param name="geometricMean">Среднее геометрическое.</param>
+        static void PrintResult(
+            string resultMessage,
+            double arithmeticMean,
+            double geometricMean)
+        {
+            Console.WriteLine(resultMessage);
+            Console.WriteLine(
+                $"Среднее арифметическое: {arithmeticMean}");
+            Console.WriteLine(
+                $"Среднее геометрическое: {geometricMean}");
         }
 
         /// <summary>
         /// Вычисляет среднее арифметическое двух чисел.
         /// </summary>
-        /// <param name="x">Первое число.</param>
-        /// <param name="y">Второе число.</param>
-        /// <returns>Среднее арифметическое.</returns>
         static double GetArithmeticMean(double x, double y)
         {
             return (x + y) / 2.0;
@@ -71,9 +184,6 @@ namespace Task_2_1
         /// <summary>
         /// Вычисляет среднее геометрическое двух чисел.
         /// </summary>
-        /// <param name="x">Первое число.</param>
-        /// <param name="y">Второе число.</param>
-        /// <returns>Среднее геометрическое (корень из произведения).</returns>
         static double GetGeometricMean(double x, double y)
         {
             return Math.Sqrt(x * y);
