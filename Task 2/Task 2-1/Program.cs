@@ -7,7 +7,19 @@ namespace Task_2_1
     /// </summary>
     internal enum CalculationType
     {
+        /// <summary>
+        /// Вариант вычисления не выбран.
+        /// </summary>
+        None = 0,
+
+        /// <summary>
+        /// Средние арифметическое и геометрическое положительных чисел.
+        /// </summary>
         PositiveNumbers = 1,
+
+        /// <summary>
+        /// Среднее арифметическое кубов и среднее геометрическое модулей.
+        /// </summary>
         CubesAndModules = 2
     }
 
@@ -55,20 +67,24 @@ namespace Task_2_1
             while (true)
             {
                 Console.WriteLine("Выберите вариант вычисления:");
-                Console.WriteLine("1 — для положительных чисел");
-                Console.WriteLine("2 — для кубов и модулей");
+                Console.WriteLine(
+                    $"{(int)CalculationType.PositiveNumbers} — для положительных чисел");
+                Console.WriteLine(
+                    $"{(int)CalculationType.CubesAndModules} — для кубов и модулей");
 
                 string input = Console.ReadLine() ?? string.Empty;
 
                 int choice;
 
                 if (int.TryParse(input, out choice) &&
+                    choice != (int)CalculationType.None &&
                     Enum.IsDefined(typeof(CalculationType), choice))
                 {
                     return (CalculationType)choice;
                 }
 
-                Console.WriteLine("Ошибка. Введите 1 или 2.");
+                Console.WriteLine(
+                    $"Ошибка. Введите {(int)CalculationType.PositiveNumbers} или {(int)CalculationType.CubesAndModules}.");
             }
         }
 
@@ -150,7 +166,7 @@ namespace Task_2_1
                 GetGeometricMean(absA, absB);
 
             PrintResult(
-                "Числа не положительны. Считаем для кубов и модулей.",
+                "Считаем для кубов и модулей.",
                 arithmeticMean,
                 geometricMean);
         }
