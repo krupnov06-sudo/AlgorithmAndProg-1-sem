@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Task_3
 {
@@ -7,94 +8,123 @@ namespace Task_3
     /// </summary>
     internal static class Program
     {
+        private const int XColumnWidth = 12;
+        private const int YColumnWidth = 16;
+
         /// <summary>
-        /// Точка входа в программу.
+        /// Запрашивает границы отрезка и шаг, затем выводит таблицу.
         /// </summary>
-        /// <param name="args">Аргументы командной строки.</param>
-        static void Main(string[] args)
+        private static void Main()
         {
-            decimal left = GetNumber("Введите левую границу отрезка: ");
-            decimal right = GetNumber("Введите правую границу отрезка: ");
-
-            while (right <= left)
+            if (!TryReadNumber("Введите левую границу отрезка: ", out double left))
             {
-                Console.WriteLine("Правая граница должна быть больше левой.");
-                right = GetNumber("Введите правую границу ещё раз: ");
+                return;
             }
 
-            decimal step = GetNumber("Введите шаг: ");
-
-            while (step <= 0)
+            double right;
+            do
             {
-                Console.WriteLine("Шаг должен быть больше нуля.");
-                step = GetNumber("Введите шаг ещё раз: ");
-            }
+                if (!TryReadNumber("Введите правую границу отрезка: ", out right))
+                {
+                    return;
+                }
 
-            PrintTable(left, right, step);
+                if (right <= left)
+                {
+                    Console.WriteLine("Правая граница должна быть больше левой.");
+                }
+            }
+            while (right <= left);
+
+            double step;
+            do
+            {
+                if (!TryReadNumber("Введите шаг: ", out step))
+                {
+                    return;
+                }
+
+                if (step <= 0)
+                {
+                    Console.WriteLine("Шаг должен быть больше нуля.");
+                }
+            }
+            while (step <= 0);
+
+            PrintTable(GetArguments(left, right, step));
         }
 
         /// <summary>
-        /// Запрашивает число с клавиатуры и проверяет ввод.
+        /// Запрашивает число и повторяет запрос при ошибке ввода.
         /// </summary>
         /// <param name="message">Сообщение для пользователя.</param>
-        /// <returns>Число, введённое пользователем.</returns>
-        static decimal GetNumber(string message)
+        /// <param name="number">Введённое число при успешном чтении.</param>
+        /// <returns>true, если число прочитано, или false при конце ввода.</returns>
+        private static bool TryReadNumber(string message, out double number)
         {
             while (true)
             {
                 Console.Write(message);
-                string input = Console.ReadLine() ?? string.Empty;
+                string? input = Console.ReadLine();
 
-                decimal number;
-
-                if (decimal.TryParse(input, out number))
+                if (input == null)
                 {
-                    return number;
+                    number = 0;
+                    Console.WriteLine("Ввод завершён.");
+                    return false;
                 }
 
-                Console.WriteLine("Ошибка. Введите число.");
+                if (double.TryParse(input, out number) && double.IsFinite(number))
+                {
+                    return true;
+                }
+
+                Console.WriteLine("Ошибка. Введите конечное число.");
             }
         }
 
         /// <summary>
-        /// Выводит таблицу значений функции с заданным шагом.
+        /// Перечисляет точки отрезка с заданным шагом.
         /// </summary>
         /// <param name="left">Левая граница отрезка.</param>
         /// <param name="right">Правая граница отрезка.</param>
-        /// <param name="step">Шаг изменения аргумента.</param>
-        static void PrintTable(decimal left, decimal right, decimal step)
+        /// <param name="step">Положительный шаг.</param>
+        /// <returns>Последовательность аргументов функции.</returns>
+        private static IEnumerable<double> GetArguments(double left, double right, double step)
         {
-            Console.WriteLine("Таблица значений функции");
-            Console.WriteLine($"{"x",12} | {"y",16}");
-
-            decimal x = left;
-
-            while (x <= right)
+            double x = left;
+            for (long index = 1; x <= right; index++)
             {
-                double? y = GetValue((double)x);
-
-                if (y.HasValue)
+                yield return x;
+                if (x == right)
                 {
-                    Console.WriteLine($"{x,12} | {y.Value,16:F4}");
-                }
-                else
-                {
-                    Console.WriteLine($"{x,12} | {"Нет значения",16}");
+                    yield break;
                 }
 
-                if (x == right || x > decimal.MaxValue - step)
+                double nextX = Math.FusedMultiplyAdd(index, step, left);
+                if (nextX <= x)
                 {
-                    break;
-                }
-
-                decimal nextX = x + step;
-
-                if (nextX == x)
-                {
-                    break;
+                    yield break;
                 }
 
                 x = nextX;
+            }
+        }
+
+        /// <summary>
+        /// Выводит заголовок таблицы и строку для каждого аргумента.
+        /// </summary>
+        /// <param name="arguments">Аргументы функции.</param>
+        private static void PrintTable(IEnumerable<double> arguments)
+        {
+            Console.WriteLine("Таблица значений функции");
+            Console.WriteLine($"{"x",XColumnWidth} | {"y",YColumnWidth}");
+
+            foreach (double x in arguments)
+            {
+                double? y = GetValue(x);
+                string result = y.HasValue ? y.Value.ToString("F4") : "Нет значения";
+                Console.WriteLine($"{x,XColumnWidth} | {result,YColumnWidth}");
             }
         }
 
@@ -105,7 +135,7 @@ namespace Task_3
         /// <returns>
         /// Значение функции или null, если подкоренное выражение отрицательно.
         /// </returns>
-        static double? GetValue(double x)
+        private static double? GetValue(double x)
         {
             const double a = 1;
             const double b = 2;
