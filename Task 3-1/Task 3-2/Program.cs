@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Numerics;
 
 namespace Task_3_2
 {
@@ -10,14 +11,11 @@ namespace Task_3_2
         /// <summary>
         /// Точка входа в программу.
         /// </summary>
-        /// <param name="args">Аргументы командной строки.</param>
-        static void Main(string[] args)
+        private static void Main()
         {
             Console.WriteLine("Вводите целые числа. Ввод завершится после третьего отрицательного числа.");
 
-            long positiveSum;
-
-            if (TryGetPositiveSum(out positiveSum))
+            if (TryGetPositiveSum(out BigInteger positiveSum))
             {
                 Console.WriteLine($"Сумма положительных чисел = {positiveSum}");
             }
@@ -28,7 +26,7 @@ namespace Task_3_2
         /// </summary>
         /// <param name="positiveSum">Сумма введённых положительных чисел.</param>
         /// <returns>true, если ввод завершён успешно, иначе false.</returns>
-        static bool TryGetPositiveSum(out long positiveSum)
+        private static bool TryGetPositiveSum(out BigInteger positiveSum)
         {
             const int negativeLimit = 3;
 
@@ -37,14 +35,8 @@ namespace Task_3_2
 
             do
             {
-                Console.Write("Введите целое число: ");
-                string input = Console.ReadLine() ?? string.Empty;
-
-                int number;
-
-                if (!int.TryParse(input, out number))
+                if (!TryReadNumber(out int number))
                 {
-                    Console.WriteLine($"Ошибка. Введите целое число от {int.MinValue} до {int.MaxValue}.");
                     return false;
                 }
 
@@ -60,6 +52,25 @@ namespace Task_3_2
             while (negativeCount < negativeLimit);
 
             return true;
+        }
+
+        /// <summary>
+        /// Запрашивает одно целое число и сообщает об ошибке ввода.
+        /// </summary>
+        /// <param name="number">Введённое число при успешном чтении.</param>
+        /// <returns>true, если удалось прочитать целое число, иначе false.</returns>
+        private static bool TryReadNumber(out int number)
+        {
+            Console.Write("Введите целое число: ");
+            string? input = Console.ReadLine();
+
+            if (int.TryParse(input, out number))
+            {
+                return true;
+            }
+
+            Console.WriteLine($"Ошибка. Введите целое число от {int.MinValue} до {int.MaxValue}.");
+            return false;
         }
     }
 }
