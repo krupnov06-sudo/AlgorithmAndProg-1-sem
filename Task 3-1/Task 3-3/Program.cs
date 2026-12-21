@@ -8,15 +8,14 @@ namespace Task_3_3
     /// </summary>
     internal static class Program
     {
+        private const int MaxNumber = 1000;
+
         /// <summary>
         /// Точка входа в программу.
         /// </summary>
-        /// <param name="args">Аргументы командной строки.</param>
-        static void Main(string[] args)
+        private static void Main()
         {
-            int n;
-
-            if (!TryGetNumber(out n))
+            if (!TryGetNumber(out int n))
             {
                 return;
             }
@@ -27,18 +26,18 @@ namespace Task_3_3
         }
 
         /// <summary>
-        /// Запрашивает число и проверяет, что оно целое и неотрицательное.
+        /// Запрашивает число и проверяет, что оно целое и входит в допустимый диапазон.
         /// </summary>
         /// <param name="n">Число, введённое пользователем.</param>
         /// <returns>true, если число введено верно, иначе false.</returns>
-        static bool TryGetNumber(out int n)
+        private static bool TryGetNumber(out int n)
         {
-            Console.Write("Введите неотрицательное целое число n: ");
+            Console.Write($"Введите целое число n от 0 до {MaxNumber}: ");
             string input = Console.ReadLine() ?? string.Empty;
 
-            if (!int.TryParse(input, out n) || n < 0)
+            if (!int.TryParse(input, out n) || n < 0 || n > MaxNumber)
             {
-                Console.WriteLine($"Ошибка. Допустимы целые числа от 0 до {int.MaxValue}.");
+                Console.WriteLine($"Ошибка. Допустимы целые числа от 0 до {MaxNumber}.");
                 return false;
             }
 
@@ -50,7 +49,7 @@ namespace Task_3_3
         /// </summary>
         /// <param name="n">Неотрицательное целое число.</param>
         /// <returns>Факториал числа n.</returns>
-        static BigInteger GetFactorial(int n)
+        private static BigInteger GetFactorial(int n)
         {
             BigInteger factorial = 1;
 
