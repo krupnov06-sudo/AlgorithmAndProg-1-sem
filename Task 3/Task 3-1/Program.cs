@@ -2,14 +2,21 @@
 
 namespace Task_3_1
 {
+    /// <summary>Коды завершения программы.</summary>
+    internal enum ErrorCode
+    {
+        /// <summary>Программа завершилась успешно.</summary>
+        Success = 0,
+
+        /// <summary>Ввод закончился до получения всех данных.</summary>
+        EndOfInput = 1
+    }
+
     /// <summary>
     /// Выводит таблицу значений функции варианта 8.
     /// </summary>
     internal static class Program
     {
-        private const double A = 1;
-        private const double B = 2;
-        private const double C = 3;
         private const int XColumnWidth = 12;
         private const int YColumnWidth = 16;
 
@@ -38,8 +45,7 @@ namespace Task_3_1
 
                 if (input == null)
                 {
-                    Console.WriteLine("Ввод завершён до получения всех данных.");
-                    Environment.Exit(1);
+                    Exit("Ввод завершён до получения всех данных.", ErrorCode.EndOfInput);
                 }
 
                 if (double.TryParse(input, out double number) && double.IsFinite(number))
@@ -49,6 +55,15 @@ namespace Task_3_1
 
                 Console.WriteLine("Ошибка. Введите конечное число.");
             }
+        }
+
+        /// <summary>Выводит сообщение и завершает программу с указанным кодом.</summary>
+        /// <param name="message">Сообщение для пользователя.</param>
+        /// <param name="errorCode">Код завершения.</param>
+        private static void Exit(string message, ErrorCode errorCode)
+        {
+            Console.WriteLine(message);
+            Environment.Exit((int)errorCode);
         }
 
         /// <summary>
@@ -66,7 +81,7 @@ namespace Task_3_1
                     return number;
                 }
 
-                Console.WriteLine("Шаг должен быть больше нуля.");
+                Console.WriteLine("Число должно быть больше нуля.");
             }
         }
 
@@ -112,27 +127,14 @@ namespace Task_3_1
             Console.WriteLine($"{"x",XColumnWidth} | {"y",YColumnWidth}");
 
             double x = left;
-            long index = 0;
             while (x <= right)
             {
                 PrintRow(x);
-                if (x >= right)
-                {
-                    break;
-                }
-
-                index++;
-                double nextX = left + index * step;
+                double nextX = x + step;
                 if (nextX <= x)
                 {
                     Console.WriteLine("Шаг слишком мал для изменения x.");
                     break;
-                }
-
-                const double stepTolerance = 1e-12;
-                if (Math.Abs(nextX - right) <= step * stepTolerance)
-                {
-                    nextX = right;
                 }
 
                 x = nextX;
@@ -145,9 +147,13 @@ namespace Task_3_1
         /// <param name="x">Аргумент функции.</param>
         private static void PrintRow(double x)
         {
-            if (IsExist(x))
+            const double a = 1;
+            const double b = 2;
+            const double c = 3;
+
+            if (IsExist(x, c))
             {
-                Console.WriteLine($"{x,XColumnWidth:G6} | {GetResult(x),YColumnWidth:G8}");
+                Console.WriteLine($"{x,XColumnWidth:G6} | {GetResult(x, a, b, c),YColumnWidth:G8}");
             }
             else
             {
@@ -159,22 +165,26 @@ namespace Task_3_1
         /// Проверяет, допустим ли корень в формуле.
         /// </summary>
         /// <param name="x">Аргумент функции.</param>
+        /// <param name="c">Параметр подкоренного выражения.</param>
         /// <returns>true, если подкоренное выражение неотрицательно.</returns>
-        private static bool IsExist(double x)
+        private static bool IsExist(double x, double c)
         {
-            return Math.Abs(x) >= C;
+            return Math.Abs(x) >= c;
         }
 
         /// <summary>
         /// Вычисляет значение функции варианта 8.
         /// </summary>
         /// <param name="x">Аргумент из области определения функции.</param>
+        /// <param name="a">Коэффициент при кубе аргумента.</param>
+        /// <param name="b">Коэффициент при корне.</param>
+        /// <param name="c">Параметр корня и логарифмического слагаемого.</param>
         /// <returns>Значение функции в заданной точке.</returns>
-        private static double GetResult(double x)
+        private static double GetResult(double x, double a, double b, double c)
         {
-            return A * x * x * x * Math.Sin(x)
-                + B * Math.Sqrt(Math.Abs(x) - C)
-                + (2.0 / 5.0) * C * Math.Log(x * x + 1);
+            return a * x * x * x * Math.Sin(x)
+                + b * Math.Sqrt(Math.Abs(x) - c)
+                + (2.0 / 5.0) * c * Math.Log(x * x + 1);
         }
     }
 }
